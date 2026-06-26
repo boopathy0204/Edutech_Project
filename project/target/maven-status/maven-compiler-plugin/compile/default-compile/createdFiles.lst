@@ -1,0 +1,13 @@
+edutech/project/model/User.class
+edutech/project/model/AdminStaff.class
+edutech/project/model/Schedule.class
+edutech/project/model/Assignment.class
+edutech/project/model/AcademicRecord.class
+edutech/project/model/Enrollment.class
+edutech/project/model/Grade.class
+edutech/project/ProjectApplication.class
+edutech/project/model/CourseMaterial.class
+edutech/project/model/Professor.class
+edutech/project/model/Course.class
+edutech/project/model/Student.class
+edutech/project/model/Submission.class

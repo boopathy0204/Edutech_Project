@@ -2,6 +2,8 @@ package edutech.project.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDate;
 @Entity
 @Getter
@@ -19,6 +21,8 @@ public class Enrollment {
     @ManyToOne
     @JoinColumn(name = "course_id")
     private Course course;
+    @CreationTimestamp
     private LocalDate enrollmentDate;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private EnrollmentStatus status;
 }

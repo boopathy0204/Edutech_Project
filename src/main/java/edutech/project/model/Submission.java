@@ -12,7 +12,10 @@ public class Submission {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long submissionId;
+    private String fileName;
     private String fileUrl;
+    @Column(length = 1000)
+    private String remarks;
     private LocalDateTime submittedAt;
     private String status;
     @ManyToOne

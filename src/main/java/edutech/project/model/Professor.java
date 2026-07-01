@@ -12,6 +12,7 @@ public class Professor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long professorId;
+    private String employeeCode;
     private String name;
     private String department;
     private String designation;

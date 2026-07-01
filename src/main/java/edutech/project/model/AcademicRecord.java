@@ -7,7 +7,6 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class AcademicRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

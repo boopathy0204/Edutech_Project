@@ -1,4 +1,4 @@
-package edutech.project.Repository;
+package edutech.project.repository;
 
 import edutech.project.model.Enrollment;
 import org.springframework.data.jpa.repository.JpaRepository;

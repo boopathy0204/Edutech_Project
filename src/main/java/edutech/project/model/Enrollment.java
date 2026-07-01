@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+
 public class Enrollment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class CourseMaterial {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

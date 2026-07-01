@@ -7,7 +7,6 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class AdminStaff {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

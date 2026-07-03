@@ -11,7 +11,6 @@ import edutech.project.repository.AssignmentRepo;
 import edutech.project.repository.CourseRepo;
 import edutech.project.service.AssignmentService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.expression.spel.ast.Assign;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,7 +27,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     public AssignmentResponseDTO createAssignment(AssignmentRequestDTO request){
         Course course = courseRepo.findById(request.getCourseId()).orElseThrow(()->new ResourceNotFoundException("course not found"));
             if(assignmentRepo.existsByCourseAndTitle(course,request.getTitle())){
-                throw new DuplicateResourceException("Title is already exists");
+                throw new DuplicateResourceException("Title is already exist");
         }
         Assignment assignment= new Assignment();
         assignment.setTitle(request.getTitle());
@@ -63,8 +62,8 @@ public class AssignmentServiceImpl implements AssignmentService {
     public AssignmentResponseDTO updateAssignment(Long assignmentId,AssignmentRequestDTO request){
         Assignment assignment=assignmentRepo.findById(assignmentId).orElseThrow(()->new ResourceNotFoundException("Assignment not found"));
         Course course = courseRepo.findById(request.getCourseId()).orElseThrow(()->new ResourceNotFoundException("course not found"));
-        if(assignmentRepo.existsByTitleAndAssignmentIdNot(request.getTitle(),assignmentId)){
-            throw new DuplicateResourceException("Title is already exists");
+        if(assignmentRepo.existsByCourseAndTitleAndAssignmentIdNot(course,request.getTitle(),assignmentId)){
+            throw new DuplicateResourceException("Title is already exist");
         }
         assignment.setTitle(request.getTitle());
         assignment.setDescription(request.getDescription());

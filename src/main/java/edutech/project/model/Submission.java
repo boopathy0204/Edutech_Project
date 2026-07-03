@@ -1,6 +1,8 @@
 package edutech.project.model;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDateTime;
 @Entity
 @Getter
@@ -16,6 +18,7 @@ public class Submission {
     private String fileUrl;
     @Column(length = 1000)
     private String remarks;
+    @CreationTimestamp
     private LocalDateTime submittedAt;
     private String status;
     @ManyToOne

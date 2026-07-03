@@ -2,6 +2,8 @@ package edutech.project.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDateTime;
 @Entity
 @Getter
@@ -17,7 +19,7 @@ public class Grade {
     private String letterGrade;
     @Column(length = 1000)
     private String feedback;
-    private Boolean published;
+    @CreationTimestamp
     private LocalDateTime gradedAt;
     @OneToOne
     @JoinColumn(name = "submission_id")

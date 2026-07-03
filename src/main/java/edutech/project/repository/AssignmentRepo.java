@@ -10,5 +10,5 @@ import java.util.List;
 public interface AssignmentRepo extends JpaRepository<Assignment,Long> {
     List<Assignment> findByCourse(Course course);
     boolean existsByCourseAndTitle(Course course, String title);
-    boolean existsByTitleAndAssignmentIdNot(String title,Long assingmentId);
+    boolean existsByCourseAndTitleAndAssignmentIdNot(Course course ,String title,Long assingmentId);
 }

@@ -1,0 +1,127 @@
+package edutech.project.serviceImpl;
+
+import edutech.project.dto.request.GradeRequestDTO;
+import edutech.project.dto.response.GradeResponseDTO;
+import edutech.project.exception.DuplicateResourceException;
+import edutech.project.exception.ResourceNotFoundException;
+import edutech.project.model.Assignment;
+import edutech.project.model.Grade;
+import edutech.project.model.Student;
+import edutech.project.model.Submission;
+import edutech.project.repository.AssignmentRepo;
+import edutech.project.repository.GradeRepo;
+import edutech.project.repository.StudentRepo;
+import edutech.project.repository.SubmissionRepo;
+import edutech.project.service.GradeService;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class GradeServiceImpl implements GradeService {
+    @Autowired
+    private GradeRepo gradeRepo;
+    @Autowired
+    private SubmissionRepo submissionRepo;
+    @Autowired
+    private StudentRepo studentRepo;
+    @Autowired
+    private AssignmentRepo assignmentRepo;
+    @Override
+    public GradeResponseDTO createGrade(GradeRequestDTO request){
+        Submission submission=submissionRepo.findById(request.getSubmissionId()).orElseThrow(()->new ResourceNotFoundException("submission not found"));
+        if(gradeRepo.existsBySubmission(submission)){
+            throw new DuplicateResourceException("Already Graded");
+        }
+        if (request.getMarks() > submission.getAssignment().getMaxMarks()) {
+            throw new IllegalArgumentException("Marks cannot be greater than maximum marks");
+        }
+        Grade grade=new Grade();
+        Double percentage = percentage(request.getMarks(), submission);
+        grade.setMarks(request.getMarks());
+        grade.setPercentage(percentage);
+        grade.setLetterGrade(letterGrade(percentage));
+        grade.setFeedback(request.getFeedback());
+        grade.setSubmission(submission);
+        //save
+        Grade saved=gradeRepo.save(grade);
+         return mapToResponse(saved);
+    }
+    private Double percentage(Double mark,Submission submission){
+        Integer maxMark=submission.getAssignment().getMaxMarks();
+        return mark/maxMark*100;
+    }
+    private String letterGrade(Double percentage){
+        if(percentage>=90){
+            return "O";
+        }
+        if (percentage >=80) {
+            return "A";
+        }
+        if(percentage>=70){
+            return "B";
+        }
+        if(percentage>=60){
+            return "C";
+        }
+        return "D";
+    }
+    @Override
+    public GradeResponseDTO getGradeById(Long gradeId) {
+        Grade grade = gradeRepo.findById(gradeId).orElseThrow(() -> new ResourceNotFoundException("Grade not found"));
+        return mapToResponse(grade);
+    }
+    @Override
+    public List<GradeResponseDTO> getAllGrades() {
+        List<Grade> grades = gradeRepo.findAll();
+        List<GradeResponseDTO> response = new ArrayList<>();
+        for (Grade grade : grades) {
+            response.add(mapToResponse(grade));
+        }
+        return response;
+    }
+    @Override
+    public List<GradeResponseDTO> getGradeByStudent(Long studentId) {
+        Student student = studentRepo.findById(studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+        List<Grade> grades = gradeRepo.findBySubmission_Student(student);
+        List<GradeResponseDTO> response = new ArrayList<>();
+        for (Grade grade : grades) {
+            response.add(mapToResponse(grade));
+        }
+        return response;
+    }
+    @Override
+    public List<GradeResponseDTO> getGradeByAssignment(Long assignmentId) {
+        Assignment assignment = assignmentRepo.findById(assignmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Assignment not found"));
+        List<Grade> grades = gradeRepo.findBySubmission_Assignment(assignment);
+        List<GradeResponseDTO> response = new ArrayList<>();
+        for (Grade grade : grades) {
+            response.add(mapToResponse(grade));
+        }
+        return response;
+    }
+    @Override
+    public void deleteGrade(Long gradeId) {
+        Grade grade = gradeRepo.findById(gradeId).orElseThrow(() ->new ResourceNotFoundException("Grade not found"));
+        gradeRepo.delete(grade);
+    }
+    private GradeResponseDTO mapToResponse(Grade grade) {
+        return GradeResponseDTO.builder()
+                .gradeId(grade.getGradeId())
+                .submissionId(grade.getSubmission().getSubmissionId())
+                .studentId(grade.getSubmission().getStudent().getStudentId())
+                .studentName(grade.getSubmission().getStudent().getFirstName())
+                .assignmentId(grade.getSubmission().getAssignment().getAssignmentId())
+                .assignmentTitle(grade.getSubmission().getAssignment().getTitle())
+                .marks(grade.getMarks())
+                .percentage(grade.getPercentage())
+                .letterGrade(grade.getLetterGrade())
+                .feedback(grade.getFeedback())
+                .gradedAt(grade.getGradedAt())
+                .build();
+    }
+}

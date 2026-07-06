@@ -2,6 +2,8 @@ package edutech.project.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDateTime;
 @Entity
 @Getter
@@ -14,6 +16,8 @@ public class CourseMaterial {
     private Long materialId;
     private String title;
     private String fileUrl;
+    private String fileName;
+    @CreationTimestamp
     private LocalDateTime uploadedAt;
     @ManyToOne
     @JoinColumn(name = "course_id")

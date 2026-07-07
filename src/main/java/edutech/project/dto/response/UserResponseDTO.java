@@ -13,5 +13,7 @@ public class UserResponseDTO {
     private Role role;
     private Boolean enabled;
     private Boolean accountLocked ;
+    private String temporaryPassword;
+
 }
 

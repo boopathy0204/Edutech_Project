@@ -5,9 +5,12 @@ import edutech.project.dto.response.CMResponseDTO;
 import edutech.project.exception.ResourceNotFoundException;
 import edutech.project.model.Course;
 import edutech.project.model.CourseMaterial;
+import edutech.project.model.Enrollment;
 import edutech.project.repository.CourseMaterialRepo;
 import edutech.project.repository.CourseRepo;
+import edutech.project.repository.EnrollmentRepo;
 import edutech.project.service.CMService;
+import edutech.project.service.NotificationService;
 import edutech.project.storage.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -25,6 +28,10 @@ public class CMServiceImpl implements CMService {
     private CourseRepo courseRepo;
     @Autowired
     private FileStorageService fileStorageService;
+    @Autowired
+    private NotificationService notificationService;
+    @Autowired
+    private EnrollmentRepo enrollmentRepo;
 
     @Override
     public CMResponseDTO uploadMaterial(CMRequestDTO request, MultipartFile file) {
@@ -36,6 +43,13 @@ public class CMServiceImpl implements CMService {
         cm.setCourse(course);
         cm.setFileName(file.getOriginalFilename());
         CourseMaterial saved = cmRepo.save(cm);
+
+        //Notification
+
+        List<Enrollment> enrollments = enrollmentRepo.findByCourse(course);
+        for (Enrollment enrollment : enrollments) {
+            notificationService.createNotification(enrollment.getStudent(), "New Course Material", saved.getTitle() + "\" has been uploaded.");
+        }
         return mapToResponse(saved);
     }
 

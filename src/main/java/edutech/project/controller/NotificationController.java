@@ -23,4 +23,8 @@ public class NotificationController {
         notificationService.markAsRead(notificationId);
         return ResponseEntity.ok("Notification marked as read");
     }
+    @GetMapping("/student/{studentId}/unread")
+    public ResponseEntity<List<NotificationResponseDTO>> getUnreadNotifications(@PathVariable Long studentId) {
+        return ResponseEntity.ok(notificationService.getUnreadNotifications(studentId));
+    }
 }

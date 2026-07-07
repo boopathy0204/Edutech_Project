@@ -28,7 +28,6 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setIsRead(false);
         notificationRepo.save(notification);
     }
-
     @Override
     public List<NotificationResponseDTO> getNotifications(Long studentId) {
         Student student=studentRepo.findById(studentId).orElseThrow(()->new ResourceNotFoundException("Student not found"));
@@ -45,6 +44,16 @@ public class NotificationServiceImpl implements NotificationService {
         Notification notification=notificationRepo.findById(notificationId).orElseThrow(()->new ResourceNotFoundException("Notification not found"));
         notification.setIsRead(true);
         notificationRepo.save(notification);
+    }
+    @Override
+    public List<NotificationResponseDTO> getUnreadNotifications(Long studentId) {
+        Student student = studentRepo.findById(studentId).orElseThrow(() ->new ResourceNotFoundException("Student not found"));
+        List<Notification> notifications = notificationRepo.findByStudentAndIsReadFalse(student);
+        List<NotificationResponseDTO> response = new ArrayList<>();
+        for (Notification notification : notifications) {
+            response.add(mapToResponse(notification));
+        }
+        return response;
     }
     private NotificationResponseDTO mapToResponse(Notification notification) {
         return NotificationResponseDTO.builder()

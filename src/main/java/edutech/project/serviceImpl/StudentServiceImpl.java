@@ -1,6 +1,8 @@
 package edutech.project.serviceImpl;
 
 import edutech.project.dto.request.StudentRequestDTO;
+import edutech.project.dto.response.BulkImportRowResultDTO;
+import edutech.project.dto.response.BulkImportSummaryDTO;
 import edutech.project.dto.response.StudentResponseDTO;
 import edutech.project.exception.DuplicateResourceException;
 import edutech.project.exception.ResourceNotFoundException;
@@ -9,9 +11,15 @@ import edutech.project.model.User;
 import edutech.project.repository.StudentRepo;
 import edutech.project.repository.UserRepo;
 import edutech.project.service.StudentService;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +29,8 @@ public class StudentServiceImpl implements StudentService {
     private StudentRepo studentRepo;
     @Autowired
     private UserRepo userRepo;
+    @Autowired
+    private StudentRowImporter studentRowImporter;
 
     @Override
     public StudentResponseDTO createStudent(StudentRequestDTO request){
@@ -85,6 +95,44 @@ public class StudentServiceImpl implements StudentService {
         return maptoResponse(saved);
     }
 
+
+    @Override
+    public BulkImportSummaryDTO bulkImportStudents(MultipartFile file) {
+        List<BulkImportRowResultDTO> results = new ArrayList<>();
+        int success = 0, failure = 0;
+
+        try (InputStream is = file.getInputStream(); Workbook workbook = WorkbookFactory.create(is)) {
+            Sheet sheet = workbook.getSheetAt(0);
+            int lastRow = sheet.getLastRowNum();
+
+            for (int i = 1; i <= lastRow; i++) { // row 0 = header, skipped
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                try {
+                    BulkImportRowResultDTO result = studentRowImporter.importRow(row, i + 1);
+                    results.add(result);
+                    success++;
+                } catch (Exception ex) {
+                    results.add(BulkImportRowResultDTO.builder()
+                            .rowNumber(i + 1)
+                            .success(false)
+                            .message(ex.getMessage())
+                            .build());
+                    failure++;
+                }
+            }
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Could not read the Excel file: " + e.getMessage());
+        }
+
+        return BulkImportSummaryDTO.builder()
+                .totalRows(results.size())
+                .successCount(success)
+                .failureCount(failure)
+                .results(results)
+                .build();
+    }
     private StudentResponseDTO maptoResponse(Student student){
         return StudentResponseDTO.builder()
                 .studentId(student.getStudentId())

@@ -16,6 +16,8 @@ import edutech.project.service.GradeService;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import edutech.project.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,8 @@ public class GradeServiceImpl implements GradeService {
     private StudentRepo studentRepo;
     @Autowired
     private AssignmentRepo assignmentRepo;
+    @Autowired
+    private NotificationService notificationService;
     @Override
     public GradeResponseDTO createGrade(GradeRequestDTO request){
         Submission submission=submissionRepo.findById(request.getSubmissionId()).orElseThrow(()->new ResourceNotFoundException("submission not found"));
@@ -47,6 +51,7 @@ public class GradeServiceImpl implements GradeService {
         grade.setSubmission(submission);
         //save
         Grade saved=gradeRepo.save(grade);
+        notificationService.createNotification(submission.getStudent(), "Assignment Graded", "Your assignment \"" + submission.getAssignment().getTitle() + "\" has been graded.");
          return mapToResponse(saved);
     }
     private Double percentage(Double mark,Submission submission){

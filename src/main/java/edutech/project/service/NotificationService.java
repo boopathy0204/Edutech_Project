@@ -8,4 +8,5 @@ public interface NotificationService {
     void createNotification(Student student, String title, String message);
     List<NotificationResponseDTO> getNotifications(Long studentId);
     void markAsRead(Long notificationId);
+    List<NotificationResponseDTO> getUnreadNotifications(Long studentId);
 }

@@ -24,29 +24,23 @@ public class CourseController {
         CourseResponseDTO response=courseService.createCourse(request);
         return new  ResponseEntity<>(response,HttpStatus.CREATED);
     }
-
     @GetMapping("/{courseId}")
     public ResponseEntity<CourseResponseDTO> getCourseById(@PathVariable Long courseId){
         return ResponseEntity.ok(courseService.getCourseById(courseId));
     }
-
     @GetMapping
     public ResponseEntity<List<CourseResponseDTO>> getAllCourses() {
         return ResponseEntity.ok(courseService.getAllCourses());
     }
-
     @DeleteMapping("/{courseId}")
     public ResponseEntity<String> deleteCourse(@PathVariable Long courseId){
         courseService.deleteCourse(courseId);
         return ResponseEntity.ok("Course deleted successfully");
     }
-
     @GetMapping("/professor/{professorId}")
     public ResponseEntity<List<CourseResponseDTO>> getCoursesByProfessor(@PathVariable Long professorId){
         return ResponseEntity.ok(courseService.getCoursesByProfessor(professorId));
-
     }
-
     @PutMapping("/{courseId}")
     public ResponseEntity<String> updateCourse(@PathVariable Long courseId, @Valid @RequestBody CourseRequestDTO request ){
         courseService.updateCourse(courseId,request);

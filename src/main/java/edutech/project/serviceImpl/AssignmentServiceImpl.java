@@ -7,9 +7,12 @@ import edutech.project.exception.DuplicateResourceException;
 import edutech.project.exception.ResourceNotFoundException;
 import edutech.project.model.Assignment;
 import edutech.project.model.Course;
+import edutech.project.model.Enrollment;
 import edutech.project.repository.AssignmentRepo;
 import edutech.project.repository.CourseRepo;
+import edutech.project.repository.EnrollmentRepo;
 import edutech.project.service.AssignmentService;
+import edutech.project.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +25,10 @@ public class AssignmentServiceImpl implements AssignmentService {
     private AssignmentRepo assignmentRepo;
     @Autowired
     private CourseRepo courseRepo;
+    @Autowired
+    private EnrollmentRepo enrollmentRepo;
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     public AssignmentResponseDTO createAssignment(AssignmentRequestDTO request){
@@ -36,7 +43,10 @@ public class AssignmentServiceImpl implements AssignmentService {
         assignment.setMaxMarks(request.getMaxMarks());
         assignment.setCourse(course);
         Assignment saved= assignmentRepo.save(assignment);
-
+        List<Enrollment> enrollments = enrollmentRepo.findByCourse(saved.getCourse());
+        for (Enrollment enrollment : enrollments) {
+            notificationService.createNotification(enrollment.getStudent(), "New Assignment", "A new assignment \"" +saved.getTitle() + "\" has been posted.");
+        }
         return mapToResponse(saved);
     }
     @Override
@@ -71,6 +81,10 @@ public class AssignmentServiceImpl implements AssignmentService {
         assignment.setMaxMarks(request.getMaxMarks());
         assignment.setCourse(course);
         Assignment saved=assignmentRepo.save(assignment);
+        List<Enrollment> enrollments = enrollmentRepo.findByCourse(saved.getCourse());
+        for (Enrollment enrollment : enrollments) {
+            notificationService.createNotification(enrollment.getStudent(), "Updated Assignment", "A assignment \"" +saved.getTitle() + "\" has been updated.");
+        }
          return mapToResponse(saved);
     }
     @Override
